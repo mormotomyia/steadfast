@@ -6,7 +6,11 @@
 
 AI has made writing code cheap. For decades the development step was by far the biggest box in every lifecycle diagram, and everyone's sense of effort is anchored to it. Now that box has shrunk, so every investment in the other steps looks expensive and easy to skip: "it didn't take long to build, why bother making it good?"
 
-This turns the logic upside down. If writing is cheap, then writing specifications, probes and quality gates is cheap too. *Slow is smooth, and smooth is fast.* I want a process in which quality is enforced by the process itself and doesn't depend on discipline. It should work for one person, ideally with an AI assistant, and it is a human-to-human and human-to-machine process, not a pipeline.
+This turns the logic upside down. If writing is cheap, then writing specifications, probes and quality gates is cheap too, but only if the process keeps adapting to what actually happens. A process that stays fixed while the work changes soon stops catching anything. *Slow is smooth, and smooth is fast.*
+
+This document describes a process that enforces quality through its structure rather than through discipline.
+
+The risk I care about most: AI is a very productive junior developer. It is easy, even for senior engineers and for those who think they are, to end up talking only to a machine and no longer getting feedback from other people. Feedback from an AI is useful, but having another person look at the work is not optional. So the process has to work for one person, and just as well for several people working together. Everyone involved should understand how the process reaches a result, even if they don't understand every step inside it. That is already true of many deterministic algorithms we rely on.
 
 ## Two kinds of steps
 
@@ -25,9 +29,73 @@ Lifecycle diagrams put two different things in one circle. I separate them:
 
 ## The guiding principle
 
-> **The cheapest path to green must be the right path.**
+> **The builder will take the simplest path. Make that path safe to iterate on.**
 
-Treat the builder, human or AI, as a fast but naive junior who takes the shortest route when something is unclear. It makes no difference whether a shortcut is deliberate or accidental. The setup should leave no cheaper route than doing it right. This is Goodhart's law taken seriously [2].
+Assume the builder, human or AI, always takes the simplest path to green. That path is often not the right one, but it is the one that gets taken, whether on purpose or by accident. The process doesn't try to forbid it. It allows it and makes its mistakes show up quickly. Mistakes will happen, and iterating on them is the only way to learn empirically. A process that stopped every mistake would also stop the learning.
+
+The structure below exists so that mistakes become visible instead of hidden. If the builder could see the checks, the simplest path would be to satisfy the checks, and the mistakes would sit behind a green result. This is Goodhart's law [2].
+
+## Discover: before any production code
+
+Brooks separates *essential* complexity, which is inherent in the problem and can't be removed, from *accidental* complexity, which the implementation adds [20]. This process cares about the essential kind. The accidental kind is left to the build loop: it is as hard as the domain plus the abilities of a fast junior developer who has a very large number of checks.
+
+This gives two kinds of problems:
+
+- **Domain problems.** Something that must never happen in the domain was never stated. For example, a purchase must happen only once, even if "buy" is clicked twice. Nobody asked, so the simplest path didn't handle it. Found late, it means the domain model is wrong: its terms, its boundaries, its events. That means a lot of rework.
+- **Implementation problems.** A case wasn't handled in the code. This is still bad, but much cheaper to fix, because the mental model is right and the fix stays local.
+
+Discover is about the first kind, the essential complexity.
+
+### Asking the questions early
+
+Anyone who designs systems can learn to find these questions. It doesn't need a specialist. What matters is being in a conversation where the question comes up early and gets answered quickly, before much has been built.
+
+- One person describes a flow, and the other only asks disruption questions. Then they swap. This is strong-style pairing applied to the specification [13].
+- The AI can join as a third voice that proposes questions. People decide which ones matter.
+
+### Disruption lists
+
+A disruption list is a set of questions you hold against each part of the domain. There is not one list for everything. Different kinds of processes go wrong in different ways, and each kind needs its own list. Which kinds there are, and what goes on each list, is still open.
+
+One example, for actions that users take in a flow [17, 18]:
+
+- **twice:** double click, retry, a resend after a timeout
+- **at the same time:** two tabs, two devices, two users
+- **half done:** cancelled midway, network gone, crash
+- **out of order:** going back, arriving late
+- **by someone else:** another user, an admin, an attacker
+- **at the edge:** none, one, many, empty, huge
+- **undone:** cancel, refund, delete
+
+Sort each answer into one of three groups:
+
+| The answer… | Consequence |
+|---|---|
+| **shapes the model**: it needs a new term (purchase intent, reservation, cancellation) or a new rule that must always hold | settle it before the baseline |
+| **is local** | it becomes a counterexample, and later an automated check |
+| **doesn't apply** | write it down, so it isn't asked again |
+
+The lists grow. Every later surprise adds a question. Over time they become a large collection of known problems, and for each new system the only question is: which of these apply here?
+
+### When nobody knows the answer yet
+
+Often nobody knows. Then build to find out: a **spike**, meaning a small piece of throwaway code with exactly one question attached [19]. The answer goes into the model, and the code goes away.
+
+### Methods
+
+- **Event Storming** [14]: everyone involved lays out the flow as domain events on a wall and marks open questions as hot spots.
+- **Domain Storytelling** [15]: people who know the domain tell concrete stories, and the group draws them.
+- **Pre-mortem** [16]: "It is a year from now and this went badly wrong. What was the cause?"
+
+### The baseline: no production code before it is met
+
+- The flows are described in domain terms: actions, events, terms.
+- The relevant disruption lists have been applied to every part of the domain. Each answer that shapes the model is either settled or has a spike.
+- A pre-mortem has been done.
+- The owner has agreed to the first claims.
+- A second person has looked at all of it.
+
+Spikes are allowed before the baseline is met. Production code is not.
 
 ## Four places and one barrier
 
@@ -86,12 +154,12 @@ Keep the specification only slightly ahead of the implementation, with one to th
 
 ## Learning
 
-Write down what you expect *before* you act, then observe, then compare [12]. Learning shows up as predictions getting better, which makes it measurable. Every surprise is sorted:
+Write down beforehand what you believe the problems are: for each part of the domain, which disruptions apply [12]. Then look at that list regularly, for example once a week, and check whether it has changed. Every change is something you have learned, and you can see it in the list. Every surprise is sorted:
 
 | The surprise was in… | Consequence |
 |---|---|
 | the **need** | new or changed claim |
-| the **check** (a probe let something through) | new counterexample |
+| the **check** (a probe let something through) | new counterexample, and a new question on a disruption list |
 | the **process** (a step was missing or too costly) | new rule or mechanism |
 | **my own model** | note, and a topic for the next pairing |
 
@@ -99,6 +167,7 @@ The human learning step happens between people. With **strong-style pairing**, a
 
 ## Open questions
 
+- Which kinds of processes need their own disruption list, and what goes on each?
 - How do the process aspects (discover, plan, learn) look concretely for the ship and observe modes?
 - Does the model carry outside software, for example a protocol analysis or a work process?
 - What is the smallest example project that shows all four places?
@@ -118,5 +187,12 @@ The human learning step happens between people. With **strong-style pairing**, a
 11. J. C. Knight, N. G. Leveson, "An Experimental Evaluation of the Assumption of Independence in Multiversion Programming", *IEEE TSE* 12(1), 1986.
 12. M. Rother, *Toyota Kata*, McGraw-Hill 2009.
 13. L. Falco, *Llewellyn's strong-style pairing*, 2014. https://llewellynfalco.blogspot.com/2014/06/llewellyns-strong-style-pairing.html
+14. A. Brandolini, *Introducing EventStorming*, Leanpub. https://www.eventstorming.com/
+15. S. Hofer, H. Schwentner, *Domain Storytelling*, Addison-Wesley 2021. https://domainstorytelling.org/
+16. G. Klein, "Performing a Project Premortem", *Harvard Business Review*, September 2007. https://hbr.org/2007/09/performing-a-project-premortem
+17. E. Hendrickson, *Explore It!*, Pragmatic Bookshelf 2013. https://pragprog.com/titles/ehxta/explore-it/
+18. J. Bach, *Heuristic Test Strategy Model* (PDF). https://www.satisfice.com/download/heuristic-test-strategy-model?wpdmdl=13
+19. *Spike Solution*, Extreme Programming rules. http://www.extremeprogramming.org/rules/spike.html
+20. F. P. Brooks, "No Silver Bullet: Essence and Accidents of Software Engineering", 1986. https://worrydream.com/refs/Brooks_1986_-_No_Silver_Bullet.pdf
 
 Background: Gregory & Crispin, *Holistic Testing*, https://agiletester.ca/holistic-testing-weave-quality-into-your-product/ · Forsgren, Humble & Kim, *Accelerate*, 2018 · DORA, *State of AI-assisted Software Development*, 2025, https://dora.dev/research/2025/dora-report/
