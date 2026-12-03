@@ -1,4 +1,4 @@
-# Claims, Probes, Evidence
+# Rules, Tests, Evidence
 
 A description of a process that enforces quality when building gets cheap, and that keeps people giving each other feedback when much of the work is done with AI.
 
