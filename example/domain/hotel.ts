@@ -5,6 +5,7 @@
 export type Order = { room: string; arrival: string; departure: string };
 
 export interface Hotel {
+  createAccount(guest: string): Promise<void>;
   logIn(guest: string): Promise<void>;
   /** Books and returns the booking reference from the confirmation. */
   book(guest: string, order: Order): Promise<string>;

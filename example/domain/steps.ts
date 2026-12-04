@@ -25,6 +25,10 @@ const order = (room: number, arrival: string, departure: string) => ({ room: Str
 export function defineDomainSteps(test: TestType<DomainFixtures & any, any>) {
   const { Given, When, Then } = createBdd(test);
 
+  Given('{word} has an account', async ({ hotel }, guest: string) => {
+    await hotel.createAccount(guest);
+  });
+
   Given('{word} is logged in', async ({ hotel }, guest: string) => {
     await hotel.logIn(guest);
   });

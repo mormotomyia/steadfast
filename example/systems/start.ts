@@ -38,13 +38,18 @@ const guests: Record<string, { username: string; password: string }> = {
   Sebastian: { username: 'sebastian', password: 'sebastian-test-password' },
 };
 
-export async function ensureGuest(system: System, name: string) {
+/** The test credentials of a known guest. Creates nothing. */
+export function credentialsOf(name: string) {
   const guest = guests[name];
   if (!guest) throw new Error(`Unknown guest '${name}'. Known: ${Object.keys(guests).join(', ')}`);
+  return guest;
+}
+
+/** Creates the guest's account through the product's public action. Does only that. */
+export async function createAccount(system: System, name: string) {
   const res = await fetch(new URL('/api/accounts', system.baseURL), {
     method: 'POST',
-    body: JSON.stringify({ ...guest, name }),
+    body: JSON.stringify({ ...credentialsOf(name), name }),
   });
-  if (res.status !== 201 && res.status !== 409) throw new Error(`Could not create account for ${name}: ${res.status}`);
-  return guest;
+  if (res.status !== 201) throw new Error(`Could not create account for ${name}: ${res.status}`);
 }

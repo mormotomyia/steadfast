@@ -2,7 +2,7 @@
 // drivers. Each guest gets their own browser context, like their own device.
 
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { ensureGuest, type System } from '../../systems/start';
+import { createAccount, credentialsOf, type System } from '../../systems/start';
 import type { Hotel, Order } from '../../domain/hotel';
 import { LoginDriver } from './drivers/login';
 import { BookingFormDriver } from './drivers/booking-form';
@@ -26,8 +26,12 @@ export class BrowserHotel implements Hotel {
     return page;
   }
 
+  async createAccount(guest: string) {
+    await createAccount(this.system, guest);
+  }
+
   async logIn(guest: string) {
-    const { username, password } = await ensureGuest(this.system, guest);
+    const { username, password } = credentialsOf(guest);
     await new LoginDriver(await this.pageOf(guest)).logIn(username, password);
   }
 

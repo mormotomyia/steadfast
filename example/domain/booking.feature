@@ -5,6 +5,10 @@
 
 Feature: Booking a room
 
+  Background:
+    Given Gunther has an account
+    And Sebastian has an account
+
   Rule: A booking belongs to the person who made it
 
     Example: Gunther sees his own booking
