@@ -5,7 +5,12 @@
 // anything under tests/.
 //
 // FAULT=<name> switches on a seeded fault. It exists only so the tests can be
-// calibrated (see tests/calibrate.mjs): each fault must turn a test red.
+// calibrated (see channels/browser/calibrate.mjs): each fault must turn a test red.
+//
+//   list-all            feature    breaks "a booking belongs to the person who made it"
+//   no-owner-check      feature    breaks the same rule, by opening any booking
+//   no-dedup            feature    breaks "placing the same order twice creates one booking"
+//   rename-book-button  interface  changes what interface.yaml promises ("Book now")
 
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';

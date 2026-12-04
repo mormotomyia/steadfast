@@ -73,17 +73,28 @@ curl -X POST localhost:3000/api/accounts -d '{"username":"gunther","password":"p
 npm run calibrate
 ```
 
-This runs the domain spec against the real product, then once for each seeded fault in the product (`FAULT=…` in `code/server.js`). Every fault must turn something red:
+This breaks the product on purpose in known ways (`FAULT=…` in `code/server.js`) and checks that the tests notice. It runs the domain spec once against the real product, which must pass, then once with each fault, which must turn something red.
 
 ```
-✅ (none)               no fault (must pass)                         → passed
-✅ list-all             shows every booking to everyone              → caught
-✅ no-owner-check       opens any booking by its reference           → caught
-✅ no-dedup             books the same order twice                   → caught
-✅ rename-book-button   renames "Book now" (breaks the interface)    → caught (interface violation)
+✅ (none)                         no fault (must pass)                 → passed
+✅ list-all            feature    shows every booking to everyone      → caught: rule violated at "Then Sebastian does not see Gunther's booking among his bookings"
+✅ no-owner-check      feature    opens any booking by its reference   → caught: rule violated at "And Sebastian cannot open Gunther's booking by its reference"
+✅ no-dedup            feature    books the same order twice           → caught: rule violated at "Then Gunther has exactly one booking"
+✅ rename-book-button  interface  renames "Book now" to "Book"         → caught: interface violation at "When Gunther books room 12 from 2027-05-03 to 2027-05-05"
 ```
 
-Without the negative example "Sebastian can neither see nor open Gunther's booking", the first two faults would go through unnoticed.
+Where a problem can sit, and how it shows up:
+
+| Kind | What is wrong | Who notices | Verdict |
+|---|---|---|---|
+| **feature** | The product breaks a rule of the domain spec. | A `Then` step | ❌ fail |
+| **interface** | The product changed something `interface.yaml` promises, and the interface wasn't changed with it. | A driver can't find what it was promised. | interface violation |
+| **driver** | A driver is wrong or incomplete, while product and interface agree. | Nobody here yet | ⚠ test broken |
+| **step** | A step doesn't translate its sentence faithfully, for example it skips something the sentence doesn't say. | Nobody here yet | ⚠ test broken |
+
+The faults are seeded in the product, so they can only produce the first two kinds. Without the negative example "Sebastian can neither see nor open Gunther's booking", the first two faults would go through unnoticed.
+
+This is a demonstration of what the tests can catch. A real product has no `FAULT` switches. There, mutation testing in the pipeline does the same automatically, if the pipeline has the source. If you only get a finished image, that's not possible.
 
 ## What the builder hears
 
@@ -98,4 +109,5 @@ To change an element's name, the builder proposes a change to `interface.yaml`, 
 
 - **The barrier is not enforced yet.** It is only described here. In a real setup the folders are separate repositories with separate permissions, and the AI sessions get no read access to the other side.
 - **There is only one channel.** A second adapter, for example `ApiHotel implements Hotel` with its own wiring file, would run the same `.feature` file unchanged.
+- **Driver and step problems aren't checked yet.** Calibration only seeds faults in the product. Finding a driver or a step that is itself wrong needs a different check, for example a linter that forbids flow logic in steps.
 - **The builder still sees raw Playwright output.** Both kinds of failure show up that way. A small runner that turns a failure into "rule X is violated" for the builder, and hides everything else, is not built yet.

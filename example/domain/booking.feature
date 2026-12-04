@@ -14,7 +14,8 @@ Feature: Booking a room
       And Gunther sees that booking among his bookings
 
     Example: Sebastian can neither see nor open Gunther's booking
-      Given Gunther has booked room 12 from 2027-05-03 to 2027-05-05
+      Given Gunther is logged in
+      And Gunther has booked room 12 from 2027-05-03 to 2027-05-05
       And Sebastian is logged in
       Then Sebastian does not see Gunther's booking among his bookings
       And Sebastian cannot open Gunther's booking by its reference

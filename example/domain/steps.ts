@@ -29,8 +29,9 @@ export function defineDomainSteps(test: TestType<DomainFixtures & any, any>) {
     await hotel.logIn(guest);
   });
 
+  // One step, one thing. "has booked" only books. Being logged in is its own
+  // step in the .feature file, so it can be seen.
   Given('{word} has booked room {int} from {word} to {word}', async ({ hotel, booked }, guest: string, room: number, arrival: string, departure: string) => {
-    await hotel.logIn(guest);
     booked.set(guest, await hotel.book(guest, order(room, arrival, departure)));
   });
 
