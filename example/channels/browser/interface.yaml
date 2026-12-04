@@ -1,0 +1,39 @@
+# INTERFACE for the browser channel: the contract between the builder and the
+# driver author. Lives with the channel spec and is decided by humans.
+#
+#   The builder must provide every MUST element.
+#   The drivers may rely on them, and on nothing else.
+#   MAY entries are the builder's choice and can change freely.
+#
+# Names follow the domain (booking, reference), not the markup (div, button),
+# so they survive redesigns. To change a MUST, the builder opens a merge
+# request against this file and a human decides.
+
+addresses:
+  start:        { path: "/",                    level: MUST }
+  booking:      { path: "/bookings/{reference}", level: MUST }
+
+# How tests get valid data: through the product's own public action, never by
+# writing into its storage.
+setup:
+  create-account: { request: "POST /api/accounts", body: "{ username, password, name }", level: MUST }
+
+login:
+  username:     { label: "Username",                     level: MUST }
+  password:     { label: "Password",                     level: MUST }
+  submit:       { role: button, name: "Log in",          level: MUST }
+
+booking-form:
+  room:         { label: "Room",                         level: MUST }
+  arrival:      { label: "Arrival",                      level: MUST }
+  departure:    { label: "Departure",                    level: MUST }
+  book:         { role: button, name: "Book now",        level: MUST }
+
+my-bookings:
+  open:         { role: link,   name: "My bookings",     level: MUST }
+  heading:      { role: heading, name: "My bookings",    level: MUST }
+  item:         { testid: "booking-item",                level: MUST }   # one per booking, shows its reference
+
+booking:
+  reference:    { testid: "booking-reference",           level: MUST }
+  not-found:    { role: heading, name: "Booking not found", level: MUST }

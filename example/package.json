@@ -1,0 +1,16 @@
+{
+  "name": "steadfast-example",
+  "private": true,
+  "type": "module",
+  "license": "EUPL-1.2",
+  "scripts": {
+    "start": "PORT=3000 node code/server.js",
+    "test": "bddgen && playwright test",
+    "calibrate": "bddgen && node channels/browser/calibrate.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "playwright-bdd": "^9.2.1",
+    "yaml": "^2.9.1"
+  }
+}
